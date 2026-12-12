@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#12100e">
+<title>Leaders</title>
+<link rel="icon" href="img/pedine/leader_b.webp">
+<style>
+@font-face { font-family: 'Federo'; src: url('font/Federo-Regular.ttf'); }
+@font-face { font-family: 'Barlow'; src: url('font/BarlowSemiCondensed-Medium.ttf'); }
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { color: #f2ebd9; background: #12100e; overflow: hidden; touch-action: none; font-family: 'Barlow', sans-serif; }
+#canvas { display: block; width: 100vw; height: 100vh; }
+#canvas:focus { outline: none; }
+#avvio { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  background: linear-gradient(rgba(14, 12, 10, .35), rgba(14, 12, 10, .92)), url('img/copertina.webp') center top / cover; z-index: 10; text-align: center; padding: 20px; }
+#avvio h1 { font-family: 'Federo', serif; font-size: min(120px, 14vw); margin: 0; color: #ffdb85; text-shadow: 0 6px 18px #000; font-weight: normal; }
+#avvio p { font-size: 24px; margin: 0; max-width: 900px; }
+#avvio button { font-family: 'Federo', serif; font-size: 40px; color: #f2ebd9; background: #a8332a; border: 3px solid #dbb055;
+  border-radius: 10px; padding: 12px 48px; cursor: pointer; }
+#avvio button:active { transform: scale(.97); }
+#avvio .piccolo { font-size: 19px; color: #b5ad9e; }
+#stato { font-size: 22px; min-height: 30px; }
+#stato progress { width: 360px; height: 18px; }
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas">Il tuo browser non supporta i canvas.</canvas>
+<div id="avvio">
+  <h1>LEADERS</h1>
+  <p>Recluta quattro alleati dai poteri unici e cattura il Leader avversario.<br>Contro il computer, in due sullo stesso schermo, online o con TV e telefoni.</p>
+  <button id="apri">GIOCA</button>
+  <p class="piccolo">Ti hanno mandato un link? Aprilo così com'è: entrerai direttamente nella stanza.</p>
+  <div id="stato"></div>
+</div>
+<script src="js/vendor/qrcode.js"></script>
+<div id="versione" style="position:fixed;right:8px;bottom:4px;color:#6b655b;font-size:12px;z-index:11">versione __VERSIONE__</div>
+<script src="$GODOT_URL?v=__VERSIONE__"></script>
+<script type="module">
+import './js/ponte.js?v=__VERSIONE__';
+import { sbloccaAudio } from './js/suoni.js?v=__VERSIONE__';
+
+const GODOT_CONFIG = $GODOT_CONFIG;
+// ogni pubblicazione ha il suo numero: il browser non riusa la versione vecchia del gioco
+const VERSIONE = '__VERSIONE__';
+GODOT_CONFIG.mainPack = (GODOT_CONFIG.mainPack || 'index.pck') + '?v=' + VERSIONE;
+const engine = new Engine(GODOT_CONFIG);
+const stato = document.getElementById('stato');
+const q = new URLSearchParams(location.search);
+if (q.has('s')) {
+  document.querySelector('#avvio p').innerHTML = 'Partita online, stanza <b>' + q.get('s').toUpperCase().replace(/[^A-Z]/g, '') + '</b>.<br>Vedrai il tavolo e deciderai da questo schermo: computer, tablet o telefono (meglio in orizzontale).';
+  document.getElementById('apri').textContent = 'ENTRA NELLA PARTITA';
+  document.querySelectorAll('#avvio .piccolo').forEach((e) => e.remove());
+}
+
+async function schermoAcceso() {
+  try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) { /* ok */ }
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState === 'visible') { try { await navigator.wakeLock.request('screen'); } catch (e) { /* ok */ } }
+  });
+}
+
+let partito = false;
+async function parti() {
+  if (partito) return;
+  partito = true;
+  sbloccaAudio(); schermoAcceso();
+  if (!q.has('noschermo')) {
+    const d = document.documentElement;
+    try { await (d.requestFullscreen || d.webkitRequestFullscreen)?.call(d); } catch (e) { /* ok */ }
+  }
+  const missing = Engine.getMissingFeatures({ threads: false });
+  if (missing.length) {
+    stato.textContent = 'Questo browser non riesce ad aprire il gioco: ' + missing.join(', ');
+    return;
+  }
+  stato.innerHTML = 'Preparo il tavolo... <progress id="pr"></progress>';
+  const pr = document.getElementById('pr');
+  try {
+    await engine.startGame({
+      onProgress(cur, tot) { if (cur > 0 && tot > 0) { pr.value = cur; pr.max = tot; } },
+    });
+    document.getElementById('avvio').remove();
+  } catch (e) {
+    console.error(e);
+    stato.textContent = 'Errore: ' + (e?.message || e);
+  }
+}
+document.getElementById('apri').addEventListener('click', parti);
+if (q.has('auto') || q.has('subito')) parti();
+</script>
+</body>
+</html>

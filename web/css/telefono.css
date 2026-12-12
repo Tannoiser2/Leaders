@@ -1,0 +1,47 @@
+/* Il telefono di Leaders: nero, oro e avorio come le carte. Niente scorrimento. */
+@font-face { font-family: 'Federo'; src: url('../font/Federo-Regular.ttf'); }
+@font-face { font-family: 'Barlow'; src: url('../font/BarlowSemiCondensed-Medium.ttf'); font-weight: 500; }
+@font-face { font-family: 'Barlow'; src: url('../font/BarlowSemiCondensed-SemiBold.ttf'); font-weight: 700; }
+:root { --nero: #12100e; --pannello: #1c1916; --oro: #dbb055; --oro2: #ffdb85; --avorio: #f2ebd9; --grigio: #9e988c; --rosso: #a8332a; --verde: #3f805c; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--nero); color: var(--avorio); font-family: 'Barlow', sans-serif; font-weight: 500;
+  overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+#app { height: 100dvh; display: flex; flex-direction: column; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.bottone { font-family: 'Barlow'; font-weight: 700; font-size: 19px; color: var(--avorio); background: var(--pannello); border: 2px solid var(--oro);
+  border-radius: 8px; padding: 10px 14px; min-width: 110px; white-space: nowrap; }
+.bottone.rosso { background: var(--rosso); }
+.bottone.verde { background: var(--verde); }
+.bottone:active { transform: translateY(2px); }
+.ingresso { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 18px; text-align: center; }
+.logo { font-family: 'Federo'; font-size: min(18vw, 84px); color: var(--oro2); text-shadow: 0 4px 12px #000; white-space: nowrap; }
+.campo { width: min(100%, 360px); min-width: 200px; font-family: 'Barlow'; font-weight: 700; font-size: 24px; text-align: center; color: var(--nero);
+  background: var(--avorio); border: 3px solid var(--oro); border-radius: 10px; padding: 10px; outline: none; user-select: text; -webkit-user-select: text; }
+.errore { min-height: 22px; color: #ff9a8a; font-weight: 700; font-size: 18px; }
+.piccolo { color: var(--grigio); font-size: 17px; min-width: 200px; }
+.colori { display: flex; gap: 12px; }
+.colore { width: 140px; padding: 12px; border-radius: 12px; border: 3px solid #555; background: var(--pannello); font-size: 20px; font-weight: 700; }
+.colore.scelto { border-color: var(--oro2); }
+.colore .disco { width: 46px; height: 46px; border-radius: 50%; margin: 0 auto 6px; border: 3px solid var(--oro); }
+header { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--pannello); border-bottom: 2px solid var(--oro); min-height: 52px; }
+header .disco { width: 30px; height: 30px; min-width: 30px; border-radius: 50%; border: 2px solid var(--oro); }
+header .chi { flex: 1; min-width: 0; font-family: 'Federo'; font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--oro2); }
+header .stato { font-size: 16px; color: var(--avorio); text-align: right; min-width: 90px; }
+.tabellone { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 4px; }
+.tabellone svg { width: 100%; height: 100%; }
+.info { padding: 6px 10px; font-size: 17px; min-height: 44px; line-height: 1.2; }
+.info b { color: var(--oro2); }
+.carte { display: flex; gap: 6px; padding: 4px 8px; justify-content: center; min-height: 0; }
+.carte img { height: min(24vh, 150px); border-radius: 6px; border: 2px solid transparent; }
+.carte img.scelta { border-color: var(--oro2); box-shadow: 0 0 10px var(--oro2); }
+.carte img.spenta { filter: brightness(.42); }
+.mercato { position: absolute; inset: 60px 6px auto 6px; background: rgba(10,9,8,.95); border: 2px solid var(--oro); border-radius: 10px; padding: 8px;
+  display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-height: 60vh; z-index: 5; }
+.mercato .tit { width: 100%; text-align: center; color: var(--oro2); font-weight: 700; font-size: 18px; }
+.mercato img { height: min(19vh, 140px); border-radius: 6px; border: 2px solid transparent; }
+.mercato.molte img { height: min(12vh, 92px); }
+.mercato img.scelta { border-color: var(--oro2); box-shadow: 0 0 10px var(--oro2); }
+.azioni { display: flex; gap: 8px; padding: 8px; justify-content: center; flex-wrap: wrap; border-top: 2px solid #3a3228; background: var(--pannello); min-height: 60px; }
+.zoom { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: flex; align-items: center; justify-content: center; z-index: 20; }
+.zoom img { max-width: 92vw; max-height: 88vh; border-radius: 12px; }
+.attesa { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 20px; font-size: 21px; }
