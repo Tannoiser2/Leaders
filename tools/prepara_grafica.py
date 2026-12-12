@@ -314,34 +314,59 @@ def copertina():
     q.resize((256, 256), Image.LANCZOS).save(os.path.join(RADICE, 'icon.png'))
 
 
+# le 19 miniature del file LEADERS.stl, nell'ordine in cui stanno sul piatto (per righe, da sinistra)
+ORDINE_STL = ['cavaliere', 'carceriere', 'illusionista', 'assassino', 'rampino', 'arciera', 'acrobata', 'guardia',
+              'eremita', 'cucciolo', 'bruto', 'manipolatrice', 'birraio', 'leader_b', 'leader_n', 'visir',
+              'vagabonda', 'protettore', 'nemesi']
+MM_PER_UNITA = 41.0   # la base di una miniatura (38 mm) occupa una casella del tabellone 3D
+
+
 def modelli():
+    """Miniature: dal file .stl con tutte le figure (o dal vecchio .3mf con tre) ai GLB del gioco."""
     if not MF3:
         return
     import trimesh
     import fast_simplification
-    s = trimesh.load(MF3)
-    nomi = {'1': 'leader_b', '5': 'leader_n', '3': 'bruto'}
+    m = trimesh.load(MF3)
+    if MF3.lower().endswith('.stl'):
+        parti = [p for p in m.split(only_watertight=False) if len(p.faces) > 3000]
+        parti = sorted(parti, key=lambda p: (round(p.bounds[0][1] / 50), p.bounds[0][0]))
+        figure = dict(zip(ORDINE_STL, parti))
+        # i frammenti piccoli (punte, fili, piume) vanno con la figura più vicina
+        piccoli = [p for p in m.split(only_watertight=False) if 200 < len(p.faces) <= 3000]
+        for p in piccoli:
+            c = p.bounds.mean(0)
+            nome = min(figure, key=lambda n: np.linalg.norm(figure[n].bounds.mean(0)[:2] - c[:2]))
+            b = figure[nome].bounds
+            if all(b[0][k] - 3 <= c[k] <= b[1][k] + 3 for k in range(3)):
+                figure[nome] = trimesh.util.concatenate([figure[nome], p])
+    else:
+        nomi = {'1': 'leader_b', '5': 'leader_n', '3': 'bruto'}
+        figure = {}
+        for k, g in m.geometry.items():
+            if str(k) in nomi:
+                pz = sorted(g.split(only_watertight=False), key=lambda p: len(p.faces), reverse=True)
+                figure[nomi[str(k)]] = trimesh.util.concatenate([p for p in pz if len(p.faces) > 200])
     os.makedirs(os.path.join(ASSETS, 'modelli'), exist_ok=True)
-    for k, g in s.geometry.items():
-        nome = nomi.get(str(k))
-        if not nome:
-            continue
-        # tiene il pezzo più grande (la figura con la base), toglie i frammenti di stampa
-        parti = g.split(only_watertight=False)
-        parti = sorted(parti, key=lambda p: len(p.faces), reverse=True)
-        m = trimesh.util.concatenate([p for p in parti if len(p.faces) > 200])
-        v, f = fast_simplification.simplify(m.vertices.astype(np.float32), m.faces.astype(np.int32), target_reduction=0.72)
-        m = trimesh.Trimesh(v, f, process=True)
-        # Z in alto nello slicer -> Y in alto in Godot; base a quota 0, centrata, altezza 1
-        m.apply_transform(trimesh.transformations.rotation_matrix(-np.pi / 2, [1, 0, 0]))
-        b = m.bounds
-        m.apply_translation([-(b[0][0] + b[1][0]) / 2, -b[0][1], -(b[0][2] + b[1][2]) / 2])
-        m.apply_scale(1.0 / (m.bounds[1][1] - m.bounds[0][1]))
-        trimesh.smoothing.filter_taubin(m, iterations=4)
-        m.fix_normals()
-        _ = m.vertex_normals
-        m.export(os.path.join(ASSETS, 'modelli', nome + '.glb'), include_normals=True)
-        print(nome, len(m.faces), m.extents.round(3))
+    for nome, fig in figure.items():
+        obiettivo = 26000
+        rid = max(0.0, 1.0 - obiettivo / len(fig.faces))
+        v, f = fast_simplification.simplify(fig.vertices.astype(np.float32), fig.faces.astype(np.int32), target_reduction=rid)
+        t = trimesh.Trimesh(v, f, process=True)
+        # Z in alto nello slicer -> Y in alto in Godot (la figura guarda verso +Z)
+        t.apply_transform(trimesh.transformations.rotation_matrix(-np.pi / 2, [1, 0, 0]))
+        # centro della base: la fetta più bassa della figura
+        y0 = t.bounds[0][1]
+        basso = t.vertices[t.vertices[:, 1] < y0 + 1.5]
+        cx = (basso[:, 0].min() + basso[:, 0].max()) / 2
+        cz = (basso[:, 2].min() + basso[:, 2].max()) / 2
+        t.apply_translation([-cx, -y0, -cz])
+        t.apply_scale(1.0 / MM_PER_UNITA)
+        trimesh.smoothing.filter_taubin(t, iterations=3)
+        t.fix_normals()
+        _ = t.vertex_normals
+        t.export(os.path.join(ASSETS, 'modelli', nome + '.glb'), include_normals=True)
+        print(nome, len(t.faces), t.extents.round(2))
 
 
 if __name__ == '__main__':

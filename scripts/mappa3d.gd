@@ -12,7 +12,7 @@ signal casella_sopra(c: int)
 const D := preload("res://scripts/dati.gd")
 const RG := preload("res://scripts/regole.gd")
 const U := 1.0 / 139.32             # unità 3D per pixel del tabellone (lato della casella = 1)
-const SCULTURE := {0: "leader", 4: "bruto"}   # tipo -> modello (leader_b / leader_n / bruto)
+const SCALA_MINI := 0.82          # le miniature di Stefano, in proporzione tra loro
 
 var vp: SubViewport
 var cam: Camera3D
@@ -78,7 +78,7 @@ func _ready() -> void:
 	_tabellone()
 	radice = Node3D.new()
 	vp.add_child(radice)
-	for nome in ["leader_b", "leader_n", "bruto"]:
+	for nome in D.ID + ["leader_b", "leader_n"]:
 		var p := "res://assets/modelli/%s.glb" % nome
 		if ResourceLoader.exists(p):
 			scene_modelli[nome] = load(p)
@@ -209,12 +209,10 @@ func _base(g: int) -> Node3D:
 
 func _crea_pezzo(tipo: int, g: int) -> Node3D:
 	var n := _base(g)
-	var nome := ""
+	var nome: String = D.ID[tipo]
 	if tipo == D.LEADER:
 		nome = "leader_b" if g == 0 else "leader_n"
-	elif tipo == D.BRUTO:
-		nome = "bruto"
-	if nome != "" and scene_modelli.has(nome):
+	if scene_modelli.has(nome):
 		var sc: Node3D = scene_modelli[nome].instantiate()
 		var mm := StandardMaterial3D.new()
 		if g == 0:
@@ -226,14 +224,31 @@ func _crea_pezzo(tipo: int, g: int) -> Node3D:
 			mm.roughness = 0.42
 			mm.metallic = 0.35
 		_applica_materiale(sc, mm)
-		var h := 1.35 if tipo == D.LEADER else 1.2
-		sc.scale = Vector3(h, h, h)
-		sc.position.y = 0.06
-		# guarda verso l'avversario, ferma
+		# le miniature sono già in scala (la base di 38 mm = una casella): solo un po' più piccole
+		sc.scale = Vector3.ONE * SCALA_MINI
+		sc.position.y = 0.05
+		# ferma, rivolta verso il proprio giocatore
 		sc.rotation.y = 0.0 if g == 0 else PI
 		n.add_child(sc)
 		n.set_meta("mat", mm)
 		n.set_meta("col", mm.albedo_color)
+		# targhetta con l'illustrazione del segnalino, appoggiata davanti alla base (non segue la camera)
+		var tx: Texture2D = load(D.immagine_pedina(tipo, g))
+		var mt := StandardMaterial3D.new()
+		mt.albedo_texture = tx
+		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		mt.alpha_scissor_threshold = 0.5
+		mt.roughness = 0.8
+		mt.albedo_color = Color(0.85, 0.85, 0.85)
+		var q := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(0.3, 0.3)
+		q.mesh = qm
+		q.material_override = mt
+		var verso := 1.0 if g == 0 else -1.0
+		q.position = Vector3(0.0, 0.14, 0.43 * verso)
+		q.rotation = Vector3(-0.9 if g == 0 else 0.9, 0.0 if g == 0 else PI, 0)
+		n.add_child(q)
 	else:
 		# medaglione in piedi con l'illustrazione del segnalino (davanti e dietro)
 		var tx: Texture2D = load(D.immagine_pedina(tipo, g))

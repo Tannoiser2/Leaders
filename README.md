@@ -9,9 +9,9 @@ Si gioca nel browser: <https://tannoiser2.github.io/Leaders/> (e nella ludoteca)
 ## Cosa c'è
 
 - **Regole complete** del gioco base e della **modalità Esperto** (tutte le carte disponibili, due fasi di bando).
-- **Tabellone 3D** con la grafica originale: i due Leader e il Bruto sono le miniature scolpite di Stefano
-  (file `Leader3mf.3mf`), gli altri personaggi sono medaglioni in piedi con l'illustrazione del segnalino.
-  Le pedine restano ferme con il loro orientamento. C'è anche la **vista 2D** dall'alto.
+- **Tabellone 3D** con la grafica originale e le **19 miniature scolpite** di Stefano (file `LEADERS.stl`),
+  avorio per il Bianco ed ebano per il Nero, in proporzione tra loro, con una targhetta con l'illustrazione
+  del segnalino davanti alla base. Le pedine restano ferme con il loro orientamento. C'è anche la **vista 2D** dall'alto.
   Mouse: trascina = sposta, tasto destro = ruota/inclina, rotella = zoom.
   iPad: un dito sposta, due dita zoom, rotazione (nel verso delle dita) e inclinazione.
 - **Avversario del computer** (Facile, Normale, Esperto): esplora le sequenze di azioni del turno in ogni ordine,
@@ -32,7 +32,8 @@ Si gioca nel browser: <https://tannoiser2.github.io/Leaders/> (e nella ludoteca)
 - `scripts/mappa3d.gd`, `scripts/mappa2d.gd` il tabellone; `scripts/tocco_mappa.gd` i gesti con le dita
 - `scripts/guida.gd` lezioni del tutorial, pagine del regolamento, consigli
 - `web/` pagina del gioco, ponte JavaScript con Firebase, pagina dei telefoni
-- `tools/prepara_grafica.py` ricava tabellone, carte italiane, segnalini e miniature dal modulo TTS
+- `tools/prepara_grafica.py` ricava tabellone, carte italiane e segnalini dal modulo TTS e le miniature dal file .stl
+  (`python3 tools/prepara_grafica.py <modulo estratto> LEADERS.stl`)
 - `tools/costruisci_web.sh` esportazione web; `tools/controlla_glifi.py` controllo dei caratteri dei font
 - `tests/` partite automatiche (`sim.gd`), controllo delle lezioni (`lezioni.gd`)
 
