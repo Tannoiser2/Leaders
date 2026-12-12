@@ -292,6 +292,7 @@ class Ricerca:
 	var fase_controllo := false
 	var idx_controllo := 0
 	var scelta := []
+	var sicuri := []        # [valore, piano, stato dopo il turno]
 
 	func _init(p_ia, s, p_g: int) -> void:
 		ia = p_ia
@@ -365,23 +366,64 @@ class Ricerca:
 				controllati += 1
 				var esito := _sicuro(cand[2])
 				if esito["ok"]:
-					scelta = cand[1].duplicate()
-					scelta.append({"t": "fine"})
-					scelta.append_array(esito["recluta"])
-					finito = true
-					return true
+					var piano_c: Array = cand[1].duplicate()
+					piano_c.append({"t": "fine"})
+					piano_c.append_array(esito["recluta"])
+					sicuri.append([cand[0], piano_c, esito["stato"]])
+					# Normale: basta la prima mossa sicura. Esperto: confronta le prime tre guardando la risposta avversaria
+					if ia.livello < 2 or sicuri.size() >= 3:
+						_scegli_tra_sicuri()
+						return true
 			if idx_controllo >= limite:
+				if not sicuri.is_empty():
+					_scegli_tra_sicuri()
+					return true
 				# nessuna mossa sicura tra quelle controllate: la migliore secondo la valutazione
 				scelta = candidati[0][1].duplicate() if not candidati.is_empty() else []
 				finito = true
 		return finito
+
+	## tra le mosse sicure: con una sola si prende quella; altrimenti si guarda la migliore risposta avversaria
+	func _scegli_tra_sicuri() -> void:
+		finito = true
+		if sicuri.size() == 1 or ia.livello < 2:
+			scelta = sicuri[0][1]
+			return
+		var best := -INF * 4
+		for c in sicuri:
+			var st = c[2]
+			var v: float = -INF
+			if st.vincitore == g:
+				v = INF
+			elif st.fase == "azioni" and st.turno == 1 - g:
+				var avv = IA.new(1, 7)
+				avv.budget = 160
+				avv.controlli = 1
+				avv.budget_controllo = 200
+				var r = Ricerca.new(avv, st.copia(), 1 - g)
+				while not r.passo(400):
+					pass
+				var dopo = st.copia()
+				for cmd in r.scelta:
+					if dopo.fase == "fine" or dopo.attore() != 1 - g:
+						break
+					if cmd["t"] == "nemesi" and dopo.fase != "nemesi":
+						continue
+					RG.esegui(dopo, cmd)
+				# valore per me dopo la sua risposta: tocca a me (la mia valutazione è pensata dopo il mio turno, si inverte il segno della sua)
+				v = -ia.valuta(dopo, 1 - g) * 0.7 + c[0] * 0.3
+			else:
+				v = c[0]
+			if v > best:
+				best = v
+				scelta = c[1]
 
 	## dopo questa posizione (fine azioni + reclutamento) l'avversario non può vincere subito?
 	func _sicuro(st) -> Dictionary:
 		var ns = st.copia()
 		RG.esegui(ns, {"t": "fine"})
 		if ns.fase != "recluta" or ns.turno != g:
-			return {"ok": not ia.puo_vincere(ns, 1 - g, ia.budget_controllo), "recluta": []}
+			return {"ok": not ia.puo_vincere(ns, 1 - g, ia.budget_controllo), "recluta": [], "stato": ns}
 		# prima il reclutamento preferito, poi gli altri (al massimo qualche prova)
 		var pref: Dictionary = ia.scegli_reclutamento(ns, g)
 		var prove := [pref]
@@ -411,8 +453,8 @@ class Ricerca:
 				cmds.append(r2)
 				guard += 1
 			if n2.vincitore == g or not ia.puo_vincere(n2, 1 - g, ia.budget_controllo):
-				return {"ok": true, "recluta": cmds}
-		return {"ok": false, "recluta": []}
+				return {"ok": true, "recluta": cmds, "stato": n2}
+		return {"ok": false, "recluta": [], "stato": ns}
 
 	## ordine di esplorazione: prima le azioni che avvicinano i miei pezzi al Leader nemico o lo spostano
 	func _punteggio_rapido(s, a: Dictionary, lo: int) -> float:

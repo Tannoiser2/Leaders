@@ -45,7 +45,7 @@ func _init() -> void:
 							continue
 						var l: Array = RG.esegui(s, c)
 						if l.is_empty():
-							push_error("comando rifiutato: " + str(c) + " fase " + s.fase)
+							push_error("comando rifiutato: " + str(c) + " fase " + s.fase + " piano " + str(ric.scelta))
 					if s.fase == "azioni" and s.turno == g:
 						RG.esegui(s, {"t": "fine"})
 					n_turni += 1

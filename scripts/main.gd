@@ -1862,6 +1862,12 @@ func _prova(cosa: String) -> void:
 			_nuova_partita()
 			# turni automatici per arrivare a metà partita
 			var passi := int(par.get("passi", "0"))
+			if par.has("fino_alla_fine"):
+				posti[0] = {"tipo": "ia", "nome": "Computer 1", "slot": -1}
+				ia[0].budget = 150
+				ia[1].budget = 150
+				ia[0].controlli = 2
+				ia[1].controlli = 2
 			var aiuto := IAC.new(1, 3)
 			while passi > 0 and S.fase != "fine":
 				await get_tree().create_timer(0.05).timeout
@@ -1899,6 +1905,9 @@ func _prova(cosa: String) -> void:
 					var ev := _evidenziate()
 					if not ev.is_empty():
 						_casella(ev.keys()[0])
+				if par.has("fine_azioni"):
+					await get_tree().create_timer(0.5).timeout
+					_fine_azioni()
 		"tutorial":
 			_inizia_tutorial(int(par.get("lezione", "0")))
 		"regole":

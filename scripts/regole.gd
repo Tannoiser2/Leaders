@@ -660,6 +660,8 @@ static func esegui(s: Stato, cmd: Dictionary) -> Array:
 		"fine":
 			if s.fase != "azioni":
 				return log
+			log.append("%s termina le azioni." % D.COLORE_GIOCATORE[s.turno])
+			s.ultimo = {"t": "fine", "g": s.turno}
 			_fine_azioni(s, log)
 		"recluta":
 			if s.fase != "recluta":
