@@ -53,8 +53,10 @@ def importa(f, nome):
     trimesh.Trimesh(m.vertices, m.faces, visual=trimesh.visual.TextureVisuals(uv=m.visual.uv, image=tex), process=False).export(obj)
     ms = pymeshlab.MeshSet()
     ms.load_new_mesh(obj)
+    # i vertici doppi lungo le cuciture della texture vanno uniti, altrimenti la riduzione apre fessure (i «fori»)
+    ms.meshing_merge_close_vertices(threshold=pymeshlab.PercentageValue(0.001))
     for _ in range(4):
-        ms.meshing_decimation_quadric_edge_collapse_with_texture(targetfacenum=FACCE, qualitythr=0.3, preserveboundary=False,
+        ms.meshing_decimation_quadric_edge_collapse_with_texture(targetfacenum=FACCE, qualitythr=0.3, preserveboundary=True,
                                                                  boundaryweight=0.5, optimalplacement=True, extratcoordw=0.5)
         if ms.current_mesh().face_number() <= FACCE * 1.15:
             break
