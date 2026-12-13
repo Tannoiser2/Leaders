@@ -14,7 +14,7 @@ import numpy as np, cv2, trimesh
 from PIL import Image
 
 QUI = os.path.dirname(os.path.abspath(__file__))
-MOD = os.path.join(QUI, '..', 'assets', 'modelli')
+MOD = os.environ.get('MODELLI', os.path.join(QUI, '..', 'assets', 'modelli'))
 ARTI = sys.argv[1].split(',')
 NOMI = sys.argv[2:] or [f[:-4] for f in sorted(os.listdir(MOD)) if f.endswith('.glb')]
 BASE = 0.135            # altezza della base stampata (unità del tabellone)
@@ -24,7 +24,7 @@ COL_BASE = np.array([62, 50, 38, 255])
 def illustrazione(nome, art):
     src = {'cucciolo': 'eremita'}.get(nome, nome)
     im = np.array(Image.open(os.path.join(art, src + '.png')).convert('RGBA'))
-    a = im[:, :, 3] > 128
+    a = im[:, :, 3] > 40
     if src == 'eremita':
         # Eremita a sinistra, Cucciolo a destra: si taglia nella colonna più vuota tra il 45% e il 75%
         cols = a.sum(0)
@@ -56,6 +56,11 @@ def illustrazione(nome, art):
     pic = cv2.resize(pic, (rgb.shape[1], rgb.shape[0]))
     rgb = np.where(a[:, :, None], rgb, pic)
     rgb = cv2.GaussianBlur(rgb, (3, 3), 0)
+    # colori più brillanti: più saturazione e un po' più di luce
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_BGR2HSV).astype(np.float32)
+    hsv[:, :, 1] = np.clip(hsv[:, :, 1] * 1.5, 0, 255)
+    hsv[:, :, 2] = np.clip(hsv[:, :, 2] * 1.12 + 6, 0, 255)
+    rgb = cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR)
     return cv2.cvtColor(rgb, cv2.COLOR_BGR2RGB), a, bbox
 
 

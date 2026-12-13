@@ -214,13 +214,17 @@ func _crea_pezzo(tipo: int, g: int) -> Node3D:
 		nome = "leader_b" if g == 0 else "leader_n"
 	if scene_modelli.has(nome):
 		var sc: Node3D = scene_modelli[nome].instantiate()
-		# colori dell'illustrazione dipinti sulla miniatura (colori dei vertici)
+		# miniatura dipinta: texture di Meshy se c'è, altrimenti i colori dei vertici
 		var mm := StandardMaterial3D.new()
-		mm.vertex_color_use_as_albedo = true
-		mm.vertex_color_is_srgb = true
-		mm.albedo_color = Color(0.92, 0.92, 0.92)
-		mm.roughness = 0.72
-		mm.metallic_specular = 0.25
+		var tex := _texture_modello(sc)
+		if tex:
+			mm.albedo_texture = tex
+		else:
+			mm.vertex_color_use_as_albedo = true
+			mm.vertex_color_is_srgb = true
+		mm.albedo_color = Color(1, 1, 1)
+		mm.roughness = 0.68
+		mm.metallic_specular = 0.3
 		_applica_materiale(sc, mm)
 		# le miniature sono già in scala (la base di 38 mm = una casella): solo un po' più piccole
 		sc.scale = Vector3.ONE * SCALA_MINI
@@ -270,6 +274,17 @@ func _crea_pezzo(tipo: int, g: int) -> Node3D:
 		n.set_meta("mat", m)
 		n.set_meta("col", m.albedo_color)
 	return n
+
+func _texture_modello(n: Node) -> Texture2D:
+	if n is MeshInstance3D and n.mesh and n.mesh.get_surface_count() > 0:
+		var m = n.mesh.surface_get_material(0)
+		if m is BaseMaterial3D and m.albedo_texture:
+			return m.albedo_texture
+	for c in n.get_children():
+		var t := _texture_modello(c)
+		if t:
+			return t
+	return null
 
 func _applica_materiale(n: Node, m: Material) -> void:
 	if n is MeshInstance3D:
