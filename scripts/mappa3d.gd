@@ -187,8 +187,8 @@ func _base(g: int) -> Node3D:
 	var n := Node3D.new()
 	var b := MeshInstance3D.new()
 	var cy := CylinderMesh.new()
-	cy.top_radius = 0.44
-	cy.bottom_radius = 0.46
+	cy.top_radius = 0.49
+	cy.bottom_radius = 0.51
 	cy.height = 0.09
 	cy.radial_segments = 40
 	b.mesh = cy
@@ -197,8 +197,8 @@ func _base(g: int) -> Node3D:
 	n.add_child(b)
 	var anello := MeshInstance3D.new()
 	var to := TorusMesh.new()
-	to.inner_radius = 0.42
-	to.outer_radius = 0.48
+	to.inner_radius = 0.47
+	to.outer_radius = 0.53
 	to.rings = 40
 	anello.mesh = to
 	anello.material_override = _mat("oro", Color(0.82, 0.64, 0.3), 0.35, 0.7)
@@ -214,15 +214,13 @@ func _crea_pezzo(tipo: int, g: int) -> Node3D:
 		nome = "leader_b" if g == 0 else "leader_n"
 	if scene_modelli.has(nome):
 		var sc: Node3D = scene_modelli[nome].instantiate()
+		# colori dell'illustrazione dipinti sulla miniatura (colori dei vertici)
 		var mm := StandardMaterial3D.new()
-		if g == 0:
-			mm.albedo_color = Color(0.7, 0.64, 0.54)
-			mm.roughness = 0.6
-			mm.metallic = 0.05
-		else:
-			mm.albedo_color = Color(0.22, 0.2, 0.24)
-			mm.roughness = 0.42
-			mm.metallic = 0.35
+		mm.vertex_color_use_as_albedo = true
+		mm.vertex_color_is_srgb = true
+		mm.albedo_color = Color(0.92, 0.92, 0.92)
+		mm.roughness = 0.72
+		mm.metallic_specular = 0.25
 		_applica_materiale(sc, mm)
 		# le miniature sono già in scala (la base di 38 mm = una casella): solo un po' più piccole
 		sc.scale = Vector3.ONE * SCALA_MINI
@@ -232,23 +230,6 @@ func _crea_pezzo(tipo: int, g: int) -> Node3D:
 		n.add_child(sc)
 		n.set_meta("mat", mm)
 		n.set_meta("col", mm.albedo_color)
-		# targhetta con l'illustrazione del segnalino, appoggiata davanti alla base (non segue la camera)
-		var tx: Texture2D = load(D.immagine_pedina(tipo, g))
-		var mt := StandardMaterial3D.new()
-		mt.albedo_texture = tx
-		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		mt.alpha_scissor_threshold = 0.5
-		mt.roughness = 0.8
-		mt.albedo_color = Color(0.85, 0.85, 0.85)
-		var q := MeshInstance3D.new()
-		var qm := QuadMesh.new()
-		qm.size = Vector2(0.3, 0.3)
-		q.mesh = qm
-		q.material_override = mt
-		var verso := 1.0 if g == 0 else -1.0
-		q.position = Vector3(0.0, 0.14, 0.43 * verso)
-		q.rotation = Vector3(-0.9 if g == 0 else 0.9, 0.0 if g == 0 else PI, 0)
-		n.add_child(q)
 	else:
 		# medaglione in piedi con l'illustrazione del segnalino (davanti e dietro)
 		var tx: Texture2D = load(D.immagine_pedina(tipo, g))

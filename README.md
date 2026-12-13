@@ -10,8 +10,8 @@ Si gioca nel browser: <https://tannoiser2.github.io/Leaders/> (e nella ludoteca)
 
 - **Regole complete** del gioco base e della **modalità Esperto** (tutte le carte disponibili, due fasi di bando).
 - **Tabellone 3D** con la grafica originale e le **19 miniature scolpite** di Stefano (file `LEADERS.stl`),
-  avorio per il Bianco ed ebano per il Nero, in proporzione tra loro, con una targhetta con l'illustrazione
-  del segnalino davanti alla base. Le pedine restano ferme con il loro orientamento. C'è anche la **vista 2D** dall'alto.
+  dipinte con i colori delle illustrazioni delle carte (`tools/colora_miniature.py`), in proporzione tra loro;
+  la base è chiara per il Bianco e scura per il Nero. Le pedine restano ferme con il loro orientamento. C'è anche la **vista 2D** dall'alto.
   Mouse: trascina = sposta, tasto destro = ruota/inclina, rotella = zoom.
   iPad: un dito sposta, due dita zoom, rotazione (nel verso delle dita) e inclinazione.
 - **Avversario del computer** (Facile, Normale, Esperto): esplora le sequenze di azioni del turno in ogni ordine,

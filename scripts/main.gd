@@ -1908,6 +1908,22 @@ func _prova(cosa: String) -> void:
 				if par.has("fine_azioni"):
 					await get_tree().create_timer(0.5).timeout
 					_fine_azioni()
+		"vetrina":
+			# le miniature in fila, per controllarle da vicino: vetrina=4,10,11 (tipi) 
+			modo = "locale"
+			colore = 0
+			chi_inizia = 0
+			_nuova_partita()
+			var tipi: Array = str(par.get("tipi", "0,4,10,11")).split(",")
+			var celle := [RG.casella(-2, 1), RG.casella(-1, 1), RG.casella(0, 1), RG.casella(1, 0), RG.casella(2, -1), RG.casella(3, -2)]
+			var celle_n := [RG.casella(-2, -1), RG.casella(-1, -1), RG.casella(0, -1), RG.casella(1, -2), RG.casella(2, -3), RG.casella(-3, 0)]
+			for n in mini(tipi.size(), 6):
+				for g in 2:
+					var c: int = celle[n] if g == 0 else celle_n[n]
+					S.pt.append(int(tipi[n])); S.po.append(g); S.pc.append(c)
+					S.occ[c] = S.pt.size() - 1
+			mappa2d.pos_anim = {}
+			_aggiorna_mappe()
 		"tutorial":
 			_inizia_tutorial(int(par.get("lezione", "0")))
 		"regole":
@@ -1924,6 +1940,10 @@ func _prova(cosa: String) -> void:
 		"menu":
 			pass
 	if par.has("pitch"):
+		for _i in 5:
+			await get_tree().process_frame
+		if par.has("cz"):
+			mappa3d.centro = Vector3(0, 0, float(par["cz"]))
 		mappa3d.pitch = float(par["pitch"])
 		mappa3d.dist = float(par.get("dist", "12"))
 		mappa3d._camera()
