@@ -229,9 +229,11 @@ func _crea_pezzo(tipo: int, g: int) -> Node3D:
 		# le miniature sono già in scala (la base di 38 mm = una casella): solo un po' più piccole
 		sc.scale = Vector3.ONE * SCALA_MINI
 		sc.position.y = 0.05
-		# ferma, rivolta verso il proprio giocatore
-		sc.rotation.y = 0.0 if g == 0 else PI
+		# rivolta verso l'avversario (i modelli guardano verso +z); quando salta si gira verso dove va
+		sc.rotation.y = _verso_avversario(g)
 		n.add_child(sc)
+		n.set_meta("mini", sc)
+		n.set_meta("g", g)
 		n.set_meta("mat", mm)
 		n.set_meta("col", mm.albedo_color)
 	else:
@@ -375,8 +377,25 @@ func _anello(c: int, col: Color, ri: float, ro: float) -> void:
 		radice.add_child(dsk)
 		anelli.append(dsk)
 
+func _verso_avversario(g: int) -> float:
+	return PI if g == 0 else 0.0
+
 func _process(d: float) -> void:
 	t += d
+	# le miniature guardano dove si muovono, poi tornano a guardare l'avversario
+	for i in nodi.keys():
+		var nd: Node3D = nodi[i]
+		if not nd.has_meta("mini"):
+			continue
+		var mini: Node3D = nd.get_meta("mini")
+		var voluto := _verso_avversario(int(nd.get_meta("g")))
+		var vel := 5.0
+		if salti.has(i):
+			var dv: Vector3 = (salti[i][1] as Vector3) - (salti[i][0] as Vector3)
+			if Vector2(dv.x, dv.z).length() > 0.05:
+				voluto = atan2(dv.x, dv.z)
+				vel = 14.0
+		mini.rotation.y = lerp_angle(mini.rotation.y, voluto, minf(1.0, d * vel))
 	for i in salti.keys():
 		if not nodi.has(i):
 			salti.erase(i)

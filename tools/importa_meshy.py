@@ -21,6 +21,7 @@ NOMI = {
     'Illusionista': 'illusionista', 'Mane_of_Mischief': 'cavaliere', 'Manipolatrice': 'manipolatrice',
     'Mastro_Birraio': 'birraio', 'Protettore': 'protettore', 'Raminga': 'vagabonda',
     'The_Silent_Assassin': 'assassino', 'Visir_Ascendant': 'visir',
+    'COLOSSO': 'bruto', 'Crowned_Commander': 'leader_n', 'Infernal_Warden': 'nemesi',
 }
 
 
@@ -86,9 +87,9 @@ def importa(f, nome):
 
 
 for f in sorted(glob.glob(os.path.join(SRC, '*.glb'))):
-    chiave = os.path.basename(f).replace('Meshy_AI_', '').replace('_Textured_20261213_texture.glb', '')
-    chiave = chiave.split('_Textured_')[0]
-    if chiave in NOMI:
+    base = os.path.basename(f)
+    chiave = next((k for k in NOMI if 'Meshy_AI_' + k + '_' in base), None)
+    if chiave:
         importa(f, NOMI[chiave])
     else:
         print('non riconosciuto:', f)
